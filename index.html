@@ -361,6 +361,44 @@ body[data-page=contact] header{background:rgba(246,241,234,.94);box-shadow:0 1px
 @keyframes helloRing{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
 .arch.speaking .frame{box-shadow:0 0 0 3px rgba(224,96,42,.55),0 0 60px 10px rgba(255,150,70,.35),0 40px 80px -40px rgba(60,30,10,.45);transition:box-shadow .4s}
 @media(prefers-reduced-motion:reduce){.hello.on .ic::after{animation:none;opacity:.6}}
+/* ===== polish: small, high-craft interactions ===== */
+/* 7 success check that draws itself */
+.tick{width:64px;height:64px;display:block;margin:0 auto 6px}
+.tick circle{fill:none;stroke:var(--gold,#e6c98f);stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:tickDraw .6s var(--ease) forwards}
+.tick path{fill:none;stroke:var(--gold,#e6c98f);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tickDraw .4s .5s var(--ease) forwards}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
+/* 10 error shake */
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+/* 2 number pop-in */
+.pop{animation:pop .38s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.est .tot b{display:inline-block;transform-origin:right center}
+/* 20 checkbox that draws its tick */
+.add input,.est .ck input,.xform .ck input{-webkit-appearance:none;appearance:none;position:relative;width:20px;height:20px;border-radius:6px;border:1.5px solid #a89a88;background:transparent;cursor:pointer;transition:background .25s,border-color .25s}
+.add input{border-color:var(--line);background:#fff}
+.add input:checked,.est .ck input:checked,.xform .ck input:checked{background:var(--ember);border-color:var(--ember)}
+.add input::after,.est .ck input::after,.xform .ck input::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(.4);opacity:0;transition:transform .28s var(--ease),opacity .15s}
+.add input:checked::after,.est .ck input:checked::after,.xform .ck input:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
+.add input:disabled{opacity:.5;cursor:default}
+/* 3 button text state swap */
+.swap{transition:opacity .18s}
+.swap.out{opacity:0}
+/* 1 3D tilt (desktop only, set by script) */
+.tilt{transform-style:preserve-3d;transition:transform .5s var(--ease);will-change:transform}
+.tilt.live{transition:transform .08s linear}
+.tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,244,220,.16),transparent 55%);opacity:0;transition:opacity .4s}
+.tilt.live .glare{opacity:1}
+/* 14 gold shimmer, once */
+.xstage h2 em,.xstage h1 em{background:linear-gradient(100deg,var(--glow) 0%,var(--glow) 42%,#fff4dc 50%,var(--glow) 58%,var(--glow) 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.xstage .shine em{animation:shine 2.6s .6s var(--ease) 1 forwards}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+/* 17 toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,40px);display:flex;align-items:center;gap:10px;max-width:min(92vw,440px);background:#16130f;color:#f6efe4;font:500 14px/1.35 var(--sans);padding:12px 16px 12px 12px;border-radius:14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.6);transition:transform .45s var(--ease),opacity .3s;opacity:0}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast i{width:24px;height:24px;border-radius:50%;background:#1fa855;flex:none;display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}.xstage .shine em{animation:none;background-position:0 0}.tick circle,.tick path{animation:none;stroke-dashoffset:0}.toast{transition:opacity .2s}}
 /* ===== Christmas Collection 2026 (switches itself off after CONFIG.xmas.end) ===== */
 :root{--gold:#e6c98f;--gold-d:#b8955a;--frost:rgba(255,255,255,.06)}
 html:not(.xmas) [data-xmas]{display:none!important}
@@ -923,9 +961,9 @@ const CASES = [
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const ok = Object.keys(rules).map(check).every(Boolean);
-    if (!ok) { say('Please check the highlighted fields.', true); form.querySelector('[aria-invalid=true]').focus(); return; }
+    if (!ok) { say('Please check the highlighted fields.', true); const bad = form.querySelector('[aria-invalid=true]'); bad.focus(); if (window.kShake) window.kShake(bad); return; }
     if (!live) { window.open(waLink(), '_blank', 'noopener'); say('WhatsApp has opened with your details. Just press send.'); return; }
-    btn.disabled = true; say('Sending…');
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Sending…'; say('');
     const body = { type: 'enquiry', turnstile: tsToken, name: val('xn'), business: val('xb'), email: val('xe'), phone: val('xp'), website: val('xw'), service: F('xs').value, budget: val('xr'), message: val('xm'),
       marketing: !!(F('xc') && F('xc').checked), consentVersion: 'kiln-insights-2026-12-v1', company_site: F('xhp').value, elapsed: Date.now() - t0,
       campaign: 'christmas-2026', source: new URLSearchParams(location.search).get('utm_source') || document.referrer.split('/')[2] || 'direct' };
@@ -935,10 +973,10 @@ const CASES = [
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.ok !== true) throw new Error(j.error || 'not-accepted');
       // only now, with the backend's yes, show success
-      form.innerHTML = `<div class="xdone" role="status" tabindex="-1"><p class="eyebrow">Received</p><h3>Thank you.</h3><p>Your Christmas offer enquiry is in. ${j.mailed ? 'A confirmation email is on its way to you. ' : ''}Abundance will be in touch personally to discuss your website.</p><a class="btn frost" href="#/work">See recent work</a></div>`;
+      form.innerHTML = `<div class="xdone" role="status" tabindex="-1"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><p class="eyebrow">Received</p><h3>Thank you.</h3><p>Your Christmas offer enquiry is in. ${j.mailed ? 'A confirmation email is on its way to you. ' : ''}Abundance will be in touch personally to discuss your website.</p><a class="btn frost" href="#/work">See recent work</a></div>`;
       form.querySelector('.xdone').focus();
     } catch (err) {
-      btn.disabled = false;
+      btn.disabled = false; btn.textContent = label;
       const why = { rate: 'Too many tries just now. Please wait a few minutes, or WhatsApp me.', closed: 'Online enquiries are paused right now, so nothing was sent. Please WhatsApp me instead.',
         retry: 'Please check your details and press the button again.', 'bot-check': 'Please complete the quick check above, then try again.' }[err && err.message];
       say(why || 'Sorry, that didn\'t go through, so nothing was sent. Please try again, or send it on WhatsApp instead.', true);
@@ -1187,6 +1225,73 @@ const CASES = [
     audio.play().then(() => { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.querySelector('.ic').textContent = '❚❚'; const a = $('.arch'); if (a) a.classList.add('speaking'); })
       .catch(() => { b.querySelector('small').textContent = 'Sound could not play on this device'; });
   });
+})();
+</script>
+<script>
+/* ===== polish: small, high-craft interactions ===== */
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restart = (el, cls) => { if (!el || RM) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
+
+  /* 10 shake: any helper can call window.kShake(el) */
+  window.kShake = el => restart(el, 'shake');
+
+  /* 17 toast */
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = '<i aria-hidden="true">✓</i><span></span>'; document.body.appendChild(t);
+  let tt; window.kToast = msg => { t.querySelector('span').textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+
+  /* status lines: success → toast (+ button swap); errors stay inline and shake the field that needs attention */
+  const watch = (msgSel, btnSel, fieldsSel) => {
+    const m = $(msgSel); if (!m) return;
+    new MutationObserver(() => {
+      const txt = m.textContent.trim(); if (!txt) return;
+      const good = /opened|press send/i.test(txt);
+      m.classList.toggle('sr', good);
+      if (good) { window.kToast(txt); swap($(btnSel), 'Opened ✓'); }
+      else { const f = fieldsSel && $$(fieldsSel).find(x => !x.value.trim() || x.getAttribute('aria-invalid') === 'true' || (x.type === 'checkbox' && !x.checked)); if (f) window.kShake(f.type === 'checkbox' ? f.closest('label') : f); }
+    }).observe(m, { childList: true, characterData: true, subtree: true });
+  };
+  /* 3 text state swap on a button, then back */
+  function swap(b, label, ms = 2400) {
+    if (!b || b.dataset.swapping) return; const orig = b.textContent; b.dataset.swapping = '1'; b.classList.add('swap', 'out');
+    setTimeout(() => { b.textContent = label; b.classList.remove('out'); }, 180);
+    setTimeout(() => { b.classList.add('out'); setTimeout(() => { b.textContent = orig; b.classList.remove('out'); delete b.dataset.swapping; }, 180); }, ms);
+  }
+  watch('#qmsg', '#qWa', '#qn, #qbiz, #qc');
+  watch('#fmsg', '#form button[type=submit]', '#n, #b');
+  watch('#xmsg', '#xgo', null);
+
+  /* 2 number pop-in: estimate totals count to their new value */
+  const num = el => Number(([...el.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').match(/[\d][\d\s  ,]*/) || ['0'])[0].replace(/[^\d]/g, ''));
+  const R = n => 'R' + Math.round(n).toLocaleString('en-ZA');
+  ['#estOnce', '#estCare'].forEach(sel => {
+    const el = $(sel); if (!el) return; let shown = num(el), mine = null, raf;
+    const txt = () => { const n = [...el.childNodes].find(n => n.nodeType === 3); return n ? n.data : ''; };
+    new MutationObserver(() => {
+      if (mine !== null && txt() === mine) return;          // our own frame, not a new value (observers run after the write)
+      const target = num(el); if (target === shown) return;
+      const from = shown; shown = target; const node = [...el.childNodes].find(n => n.nodeType === 3); if (!node) return;
+      if (RM || !from) return;
+      cancelAnimationFrame(raf); const t0 = performance.now(), D = 520;
+      (function step(now) { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        if (!node.isConnected) return;                    // the estimate changed again: a newer animation takes over
+        mine = R(from + (target - from) * e); node.data = mine;
+        if (k < 1) raf = requestAnimationFrame(step); else { mine = null; restart(el, 'pop'); } })(t0);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+
+  /* 1 3D tilt on the frosted offer cards: real mouse only, never on touch, never with reduced motion */
+  if (!RM && matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.xcard').forEach(c => {
+    c.classList.add('tilt'); const g = document.createElement('span'); g.className = 'glare'; c.appendChild(g);
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.classList.add('live'); c.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 9}deg)`; c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); });
+    c.addEventListener('pointerleave', () => { c.classList.remove('live'); c.style.transform = ''; });
+  });
+
+  /* 14 gold shimmer across "new beginning." once, when it comes into view */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shine'); io.unobserve(e.target); } }), { threshold: .6 });
+  $$('.xstage h2, .xstage h1').forEach(h => io.observe(h));
 })();
 </script>
 </body>
