@@ -12,10 +12,12 @@ window.CONFIG_XMAS = {
   turnstileSiteKey: ''                // optional Cloudflare Turnstile bot check (public key only; the secret lives in Apps Script)
 };
 (function () {
-  var q = new URLSearchParams(location.search), now = Date.now();
+  var q = new URLSearchParams(location.search), off = 0;
+  try { off = Number(sessionStorage.getItem('kd-clock')) || 0; } catch (e) {}   // server-time correction for wrong device clocks (set by the page)
+  var now = Date.now() + off; window.CONFIG_XMAS.clockOffset = off;
   var t = q.get('xnow'); if (t && !isNaN(Date.parse(t))) now = Date.parse(t);   // preview only: ?xnow=2027-02-01 tests the switch-off
   var on = now <= Date.parse(window.CONFIG_XMAS.end) && q.get('xmas') !== 'off';
-  window.CONFIG_XMAS.on = on; window.CONFIG_XMAS.now = now;
+  window.CONFIG_XMAS.on = on; window.CONFIG_XMAS.now = now; window.CONFIG_XMAS.loadedAt = Date.now();
   if (on) document.documentElement.classList.add('xmas');
 })();
 </script>
@@ -497,6 +499,21 @@ form.xform{background:rgba(14,11,8,.72);border:1px solid rgba(230,201,143,.18);b
 @media(prefers-reduced-motion:reduce){.xcard{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(30,23,17,.92)}}
 .xpill a{color:inherit;text-decoration:none;display:inline-flex;gap:10px;align-items:center}
 body[data-page=christmas] header{background:rgba(246,241,234,.94);box-shadow:0 1px 0 var(--line)}
+/* countdown to the real end of the offer (31 Jan 2027 23:59 SAST) */
+.xcount{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.xcount .u{position:relative;min-width:74px;padding:12px 10px 10px;border-radius:16px;text-align:center;overflow:hidden;
+  background:linear-gradient(170deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(230,201,143,.22),inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -24px rgba(0,0,0,.8)}
+.xcount .u::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:1px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.xcount b{display:block;font:400 clamp(34px,4vw,46px)/1 var(--serif);font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff4dc,#e6c98f 60%,#c99a5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xcount span{display:block;margin-top:6px;font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#a99a86}
+.xcount .u.s b{background:linear-gradient(180deg,#ffd9b8,var(--glow) 60%,var(--ember));-webkit-background-clip:text;background-clip:text}
+.xcount .u.s{box-shadow:inset 0 0 0 1px rgba(224,96,42,.35),inset 0 1px 0 rgba(255,255,255,.14),0 0 30px -10px rgba(224,96,42,.55)}
+.xcount b.flip{animation:xflip .5s var(--ease)}
+@keyframes xflip{0%{transform:translateY(-35%) rotateX(70deg);opacity:0;filter:blur(2px)}60%{opacity:1;filter:blur(0)}100%{transform:none}}
+.xcount .end{flex-basis:100%;font:500 13px var(--sans);color:#a99a86;margin:2px 0 0}
+.xpage .xcount{margin:22px 0 4px}
+@media(max-width:520px){.xcount{gap:8px}.xcount .u{min-width:0;flex:1}}
+@media(prefers-reduced-motion:reduce){.xcount b.flip{animation:none}}
 </style>
 </head>
 <body data-page="home" data-file="#/">
@@ -544,7 +561,8 @@ body[data-page=christmas] header{background:rgba(246,241,234,.94);box-shadow:0 1
       <p class="eyebrow" data-r>The Christmas Collection · 2026</p>
       <h2 id="xh" data-r style="margin-top:16px">Give your business<br>a <em>new beginning.</em></h2>
       <p class="xlead" data-r>Step into 2027 with a professional digital presence. A clean, mobile-ready website, built properly and live on your own domain.</p>
-      <div class="xdates" data-r><span>Until 31 January 2027</span><span data-xdays></span><span>30 websites this season</span></div>
+      <div class="xdates" data-r><span>Until 31 January 2027</span><span>30 websites this season</span></div>
+      <div class="xcount" data-xcount role="timer" aria-label="Time left on the Christmas special"><div class="u"><b data-u="d">00</b><span>days</span></div><div class="u"><b data-u="h">00</b><span>hours</span></div><div class="u"><b data-u="m">00</b><span>min</span></div><div class="u s"><b data-u="s">00</b><span>sec</span></div><p class="end">Ends 31 January 2027 at 23:59, South African time</p></div>
     </div>
     <div class="xcard" data-r>
       <span class="tag">Christmas special</span>
@@ -601,6 +619,7 @@ body[data-page=christmas] header{background:rgba(246,241,234,.94);box-shadow:0 1
   <div class="wrap">
     <p class="eyebrow">The Christmas Collection · until 31 January 2027</p>
     <h1 id="xt">Give your business<br>a <em>new beginning.</em></h1>
+    <div class="xcount" data-xcount role="timer" aria-label="Time left on the Christmas special"><div class="u"><b data-u="d">00</b><span>days</span></div><div class="u"><b data-u="h">00</b><span>hours</span></div><div class="u"><b data-u="m">00</b><span>min</span></div><div class="u s"><b data-u="s">00</b><span>sec</span></div><p class="end">Ends 31 January 2027 at 23:59, South African time</p></div>
     <div class="xgrid">
       <div>
         <div class="xcard">
@@ -835,6 +854,25 @@ const CASES = [
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
 
+  /* device clocks can be wrong: compare once per visit with the web server's clock (HTTP Date header, same site only).
+     If the difference changes whether the offer is on, remember the correction for this visit and reload once. */
+  (async () => {
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+    let tried = null; try { tried = sessionStorage.getItem('kd-clock-checked'); } catch (_) {}
+    if (tried) return;
+    try { sessionStorage.setItem('kd-clock-checked', '1'); } catch (_) {}
+    try {
+      const t0 = Date.now(), r = await fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' }), t1 = Date.now();
+      const server = Date.parse(r.headers.get('Date') || ''); if (!server) return;
+      const off = Math.round(server + 500 - (t0 + t1) / 2);                       // Date has 1 s resolution
+      if (Math.abs(off) < 60000) return;                                         // within a minute: trust the device
+      try { sessionStorage.setItem('kd-clock', String(off)); } catch (_) { return; }
+      const onNow = Date.now() + off <= Date.parse(X.end);
+      if (onNow !== !!X.on && !/[?&](xnow|xmas)=/.test(location.search)) location.reload();
+      else X.clockOffset = off;
+    } catch (_) {}
+  })();
+
   /* switched off: remove the festive parts and send #/christmas back home */
   if (!X.on) {
     $$('[data-xmas]').forEach(el => el.remove());
@@ -846,6 +884,23 @@ const CASES = [
   /* days left, from the real end date */
   const left = Math.ceil((Date.parse(X.end) - X.now) / 864e5);
   $$('[data-xdays]').forEach(el => el.textContent = left <= 1 ? 'Last day' : `${left} days left`);
+
+  /* countdown: ticks to the real, approved end date; at zero the page reloads and the normal site returns */
+  const counts = $$('[data-xcount]');
+  if (counts.length) {
+    const endAt = Date.parse(X.end), pad = n => String(n).padStart(2, '0'); let prev = {}, timer;
+    const tick = () => {
+      const offset = /[?&]xnow=/.test(location.search) ? X.now - X.loadedAt : (X.clockOffset || 0);
+      let ms = Math.max(0, endAt - (Date.now() + offset));
+      if (ms <= 0) { clearTimeout(timer); if (/[?&]xnow=/.test(location.search)) { counts.forEach(c => c.remove()); return; } return location.reload(); }
+      const v = { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+      counts.forEach(c => Object.keys(v).forEach(k => { const el = c.querySelector(`[data-u="${k}"]`), txt = k === 'd' ? String(v.d) : pad(v[k]);
+        if (el.textContent !== txt) { el.textContent = txt; if (prev[k] !== undefined && !RM) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); } } }));
+      prev = v; timer = setTimeout(tick, 1000 - ((Date.now() + offset) % 1000) + 5);
+    };
+    tick();
+    document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!document.hidden) { prev = {}; tick(); } });
+  }
 
   /* hero pill: dismiss once, stays dismissed on this device */
   const pill = $('.xpill');
